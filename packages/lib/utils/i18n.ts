@@ -6,32 +6,38 @@ import type { I18nLocaleData, SupportedLanguageCodes } from '../constants/i18n';
 import { APP_I18N_OPTIONS } from '../constants/i18n';
 import { env } from './env';
 
+// shortcut: 簽署閘道仍送 zh，繁體目錄是 zh-TW。閘道改送 zh-TW 後刪除
+export function catalogFor(locale: string) {
+  return locale === 'zh' ? 'zh-TW' : locale;
+}
+
 export async function getTranslations(locale: string) {
   const extension = env('NODE_ENV') === 'development' ? 'po' : 'mjs';
+  const catalog = catalogFor(locale);
 
-  const { messages } = await import(`../translations/${locale}/web.${extension}`);
+  const { messages } = await import(`../translations/${catalog}/web.${extension}`);
 
   return messages;
 }
 
 export async function dynamicActivate(locale: string) {
-  const messages = await getTranslations(locale);
+  const catalog = catalogFor(locale);
+  const messages = await getTranslations(catalog);
 
-  i18n.loadAndActivate({ locale, messages });
+  i18n.loadAndActivate({ locale: catalog, messages });
 }
 
 const parseLanguageFromLocale = (locale: string): SupportedLanguageCodes | null => {
-  const [language, _country] = locale.split('-');
+  const normalized = locale.trim().toLowerCase();
+  const exact = APP_I18N_OPTIONS.supportedLangs.find((lang) => lang.toLowerCase() === normalized);
 
-  const foundSupportedLanguage = APP_I18N_OPTIONS.supportedLangs.find(
-    (lang): lang is SupportedLanguageCodes => lang === language,
-  );
-
-  if (!foundSupportedLanguage) {
-    return null;
+  if (exact) {
+    return exact;
   }
 
-  return foundSupportedLanguage;
+  const [language] = normalized.split('-');
+
+  return APP_I18N_OPTIONS.supportedLangs.find((lang) => lang.toLowerCase() === language) ?? null;
 };
 
 type ExtractLocaleDataOptions = {
