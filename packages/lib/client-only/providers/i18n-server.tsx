@@ -3,6 +3,7 @@ import { setupI18n } from '@lingui/core';
 
 import { APP_I18N_OPTIONS, isValidLanguageCode, SUPPORTED_LANGUAGE_CODES } from '../../constants/i18n';
 import { env } from '../../utils/env';
+import { catalogFor } from '../../utils/i18n';
 import { remember } from '../../utils/remember';
 
 type SupportedLanguages = (typeof SUPPORTED_LANGUAGE_CODES)[number];
@@ -11,8 +12,9 @@ export async function loadCatalog(lang: SupportedLanguages): Promise<{
   [k: string]: Messages;
 }> {
   const extension = env('NODE_ENV') === 'development' ? 'po' : 'mjs';
+  const catalog = catalogFor(lang);
 
-  const { messages } = await import(`../../translations/${lang}/web.${extension}`);
+  const { messages } = await import(`../../translations/${catalog}/web.${extension}`);
 
   return {
     [lang]: messages,
