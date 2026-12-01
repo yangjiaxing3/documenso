@@ -1,0 +1,34 @@
+name: zh-TW locale
+
+on:
+  push:
+    branches: [feat/zh-TW]
+    paths:
+      - 'packages/lib/constants/locales.ts'
+      - 'packages/lib/constants/i18n.ts'
+      - 'packages/lib/utils/i18n.ts'
+      - 'packages/lib/utils/i18n-catalog.test.mjs'
+      - 'packages/lib/translations/zh-TW/**'
+      - 'packages/lib/client-only/providers/i18n-server.tsx'
+      - '.github/workflows/zh-tw-locale.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/lib/constants/locales.ts'
+      - 'packages/lib/constants/i18n.ts'
+      - 'packages/lib/utils/i18n.ts'
+      - 'packages/lib/utils/i18n-catalog.test.mjs'
+      - 'packages/lib/translations/zh-TW/**'
+      - 'packages/lib/client-only/providers/i18n-server.tsx'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Traditional Chinese catalog
+        run: node --test packages/lib/utils/i18n-catalog.test.mjs
