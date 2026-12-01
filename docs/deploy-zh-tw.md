@@ -11,7 +11,20 @@
 
 ## 部署到 `esign-app.storeasy.com.tw`
 
-主機目前在 `34.80.252.159`（Caddy）。本機沒有 SSH 私鑰，無法從這裡直接上線。
+主機目前在 `34.80.252.159`（Caddy）。本機已產生部署用金鑰：
+
+- 私鑰：`~/.ssh/esign-app_ed25519`
+- 公鑰：
+
+```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINZJOcNs5DzkHma3iGQD20DSE/TNaOP1vPR1QSDnkySL esign-app-deploy
+```
+
+請把上面公鑰寫入主機 `~/.ssh/authorized_keys` 後，本機即可：
+
+```bash
+ssh -i ~/.ssh/esign-app_ed25519 jiaxingyang3@34.80.252.159
+```
 
 在有 SSH 權限的環境：
 
