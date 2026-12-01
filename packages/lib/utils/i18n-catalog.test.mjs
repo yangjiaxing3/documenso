@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const source = readFileSync(new URL('./i18n.ts', import.meta.url), 'utf8');
@@ -39,17 +39,18 @@ test('zh-TW is kept whole instead of falling back to zh', () => {
 
 test('the Traditional catalog has the signature labels', () => {
   const po = readFileSync(new URL('../translations/zh-TW/web.po', import.meta.url), 'utf8');
-  const compiled = readFileSync(new URL('../translations/zh-TW/web.mjs', import.meta.url), 'utf8');
   const locales = readFileSync(new URL('../constants/locales.ts', import.meta.url), 'utf8');
+  const compiledPath = new URL('../translations/zh-TW/web.mjs', import.meta.url);
+  // shortcut: translations/*.mjs 被 gitignore，CI 只驗 po；本機有編譯檔時一併核對
+  const catalogs = [po];
+  if (existsSync(compiledPath)) catalogs.push(readFileSync(compiledPath, 'utf8'));
 
   assert.match(locales, /'zh-TW'/);
   assert.match(po, /Language: zh-TW/);
   for (const label of ['簽署', '繪製', '鍵入', '上傳', '清除簽名']) {
-    assert.equal(po.includes(label), true, label);
-    assert.equal(compiled.includes(label), true, label);
+    for (const catalog of catalogs) assert.equal(catalog.includes(label), true, label);
   }
   for (const simplified of ['签署', '绘制', '键入', '上传', '清除签名']) {
-    assert.equal(po.includes(simplified), false, simplified);
-    assert.equal(compiled.includes(simplified), false, simplified);
+    for (const catalog of catalogs) assert.equal(catalog.includes(simplified), false, simplified);
   }
 });
